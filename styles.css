@@ -1,0 +1,598 @@
+/* ============================================================
+   1. RESET Y VARIABLES GLOBALES
+   ============================================================ */
+:root{
+  --ink:        #1c1f26;   /* texto principal */
+  --ink-soft:   #5a6270;   /* texto secundario */
+  --bg:         #f6f7f9;   /* fondo general */
+  --surface:    #ffffff;   /* tarjetas / paneles */
+  --line:       #e2e4e9;   /* bordes sutiles */
+  --accent:     #1f6f5c;   /* acento único: verde bosque apagado */
+  --accent-dark:#154f41;
+  --danger:     #b3432b;
+  --radius:     10px;
+  --font-base: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+*{ box-sizing: border-box; margin:0; padding:0; }
+
+body{
+  font-family: var(--font-base);
+  color: var(--ink);
+  line-height: 1.5;
+  min-height: 100vh;
+
+  /* Fondo repetible (tile horizontal y vertical) con patrón de
+     comida/verduras, para dar sensación de web de alimentación
+     saludable. background-color queda de respaldo si la imagen
+     tarda en cargar o falla. */
+  background-color: var(--bg);
+  background-image: url("https://media.istockphoto.com/id/1198380802/es/vector/fondo-de-comida-verduras-patr%C3%B3n-sin-costura-alimentaci%C3%B3n-saludable-tomate-ajo-zanahoria.jpg?s=612x612&w=0&k=20&c=L569kWomLRU2z8iJgQDLqXWHTJQdj4BCl2mpc-65Jc4=");
+  background-repeat: repeat; /* se repite en X e Y */
+  background-position: top left;
+}
+
+/* ============================================================
+   2. NAVEGACIÓN SUPERIOR (fija, controla el colapso del DOM)
+   ============================================================ */
+.navbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding: 1rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 6px rgba(0,0,0,.08);
+  position: sticky;
+  top:0;
+  z-index: 10;
+}
+
+.navbar .brand{
+  display:flex;
+  align-items:center;
+  gap: .5rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  color: var(--accent-dark);
+}
+
+.brand-logo{
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.nav-buttons{ display:flex; gap:.5rem; }
+
+.nav-buttons button{
+  border:1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  padding: .5rem 1rem;
+  border-radius: var(--radius);
+  cursor:pointer;
+  font-size: .9rem;
+  transition: background .15s, color .15s, border-color .15s;
+}
+
+.nav-buttons button:hover{
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.nav-buttons button.active{
+  background: var(--accent);
+  border-color: var(--accent);
+  color:#fff;
+}
+
+/* Botón bloqueado (ej. "Inicio" antes de iniciar sesión) */
+.nav-buttons button:disabled{
+  opacity: .45;
+  cursor: not-allowed;
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+.nav-buttons button:disabled:hover{
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   3. CONTENEDOR PRINCIPAL Y SECCIONES (páginas colapsables)
+   Cada "página" es una sección que se muestra/oculta vía JS
+   agregando o quitando la clase .hidden (display:none real,
+   es decir, se retira/inserta del flujo del DOM visualmente).
+   ============================================================ */
+.page{
+  max-width: 720px;
+  margin: 2.5rem auto;
+  padding: 0 1.25rem;
+}
+
+.hidden{ display:none; }
+
+.card{
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: 0 4px 16px rgba(0,0,0,.06);
+}
+
+/* ---- 3.1 Landing --------------------------------------------------- */
+.landing h1{
+  font-size: 1.9rem;
+  margin-bottom: .5rem;
+  color: var(--ink);
+}
+
+.landing p.lead{
+  color: var(--ink-soft);
+  margin-bottom: 1.5rem;
+}
+
+.landing .market-tagline{
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  margin-bottom: 1.5rem;
+  max-width: 46ch;
+}
+
+/* ---- 3.1b Franja de promos tipo supermercado ---- */
+.promo-banner{
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  background: rgba(31,111,92,.06);
+  border: 1px solid rgba(31,111,92,.2);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.promo-item{
+  display:flex;
+  align-items:center;
+  gap: .5rem;
+}
+
+.promo-icon{
+  font-size: 1.3rem;
+  line-height:1;
+}
+
+.promo-text{
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  line-height:1.2;
+}
+
+.btn{
+  padding: .65rem 1.25rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color:#fff;
+  cursor:pointer;
+  font-size: .95rem;
+  transition: background .15s, transform .05s;
+}
+
+.btn:hover{ background: var(--accent-dark); }
+.btn:active{ transform: translateY(1px); }
+
+.btn.secondary{
+  background: transparent;
+  color: var(--accent-dark);
+}
+
+.btn.secondary:hover{ background: rgba(31,111,92,.08); }
+
+/* ---- 3.3 Catálogo de e-commerce (grilla de productos) -------------- */
+.shop-title{
+  font-size: 1.25rem;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 2rem;
+}
+
+/* Grilla fija: 3 columnas de ancho. El "largo" de 12 filas
+   surge naturalmente al cargar 36 productos (3 x 12). */
+.shop-grid{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.shop-status{
+  grid-column: 1 / -1; /* ocupa todo el ancho de la grilla */
+  text-align: center;
+  color: var(--ink-soft);
+  padding: 1.5rem 0;
+}
+
+.shop-status.error{ color: var(--danger); }
+
+.product-card{
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.product-img{
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: #fff;
+  margin-bottom: .75rem;
+}
+
+.product-name{
+  font-size: .95rem;
+  font-weight: 600;
+  margin-bottom: .5rem;
+  flex: 1; /* empuja precio y botón hacia abajo, parejo entre tarjetas */
+}
+
+.product-price{
+  font-weight: 700;
+  color: var(--accent-dark);
+  font-size: 1rem;
+  margin-bottom: .6rem;
+}
+
+.product-add-btn{
+  width: 100%;
+  font-size: .85rem;
+  padding: .55rem;
+}
+
+/* ============================================================
+   5. CARRITO DE COMPRAS (modal)
+   ============================================================ */
+
+/* ---- 5.1 Fondo semitransparente que envuelve el panel ---- */
+.cart-overlay{
+  position: fixed;
+  inset: 0;
+  background: rgba(28,31,38,.45);
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding: 3rem 1rem;
+  z-index: 50;
+}
+
+.cart-overlay.hidden{ display:none; }
+
+/* ---- 5.2 Panel del carrito ---- */
+.cart-panel{
+  background: var(--surface);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  box-shadow: 0 12px 30px rgba(0,0,0,.15);
+}
+
+.cart-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-header h2{ font-size: 1.15rem; }
+
+.cart-close{
+  background:none;
+  border:none;
+  font-size: 1.1rem;
+  cursor:pointer;
+  color: var(--ink-soft);
+}
+
+.cart-close:hover{ color: var(--danger); }
+
+/* ---- 5.3 Lista de productos dentro del carrito ---- */
+.cart-items{
+  padding: 1rem 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.cart-empty{
+  color: var(--ink-soft);
+  text-align:center;
+  padding: 2rem 0;
+}
+
+.cart-item{
+  display:flex;
+  align-items:center;
+  gap: .75rem;
+  padding: .75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-item:last-child{ border-bottom:none; }
+
+.cart-item-img{
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  background:#fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  flex-shrink:0;
+}
+
+.cart-item-info{ flex:1; min-width:0; }
+
+.cart-item-name{
+  font-size: .85rem;
+  font-weight: 600;
+  margin-bottom: .2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cart-item-price{ font-size: .78rem; color: var(--ink-soft); }
+
+/* ---- 5.4 Controles de cantidad (+ / -) ---- */
+.qty-control{
+  display:flex;
+  align-items:center;
+  gap: .4rem;
+  flex-shrink:0;
+}
+
+.qty-btn{
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 6px;
+  cursor:pointer;
+  font-size: .9rem;
+  line-height:1;
+}
+
+.qty-btn:hover{ border-color: var(--accent); color: var(--accent-dark); }
+
+.qty-value{
+  min-width: 18px;
+  text-align:center;
+  font-size: .85rem;
+}
+
+.cart-remove{
+  background:none;
+  border:none;
+  color: var(--danger);
+  font-size: .72rem;
+  text-decoration: underline;
+  cursor:pointer;
+  margin-left: .4rem;
+  flex-shrink:0;
+}
+
+/* ---- 5.5 Total del carrito y botón de pago ---- */
+.cart-footer{
+  display:flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.cart-total-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight: 700;
+}
+
+#btn-pagar:disabled{
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   6. CHECKOUT / MÉTODO DE PAGO (pasos dentro del modal)
+   ============================================================ */
+.checkout-body{
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.checkout-step.hidden{ display:none; }
+
+.checkout-subtitle{
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: .75rem;
+}
+
+.checkout-text{
+  color: var(--ink-soft);
+  font-size: .9rem;
+  margin-bottom: 1.25rem;
+}
+
+.checkout-warning{
+  font-size: .8rem;
+  color: var(--danger);
+  background: rgba(179,67,43,.08);
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  padding: .6rem .8rem;
+  margin-bottom: 1.25rem;
+}
+
+/* ---- 6.1 Botones de método de pago ---- */
+.payment-methods{
+  display:flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.payment-option{
+  text-align:left;
+  font-size: 1rem;
+}
+
+/* ---- 6.2 Código QR ---- */
+.qr-image{
+  display:block;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 1.25rem auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .5rem;
+  background: #fff;
+}
+
+/* ---- 3.2 Formularios (registro / login) ---------------------------- */
+.card h2{ font-size: 1.35rem; margin-bottom: .25rem; }
+.card p.subtitle{ color: var(--ink-soft); font-size: .9rem; margin-bottom: 1.5rem; }
+
+.field{ margin-bottom: 1.1rem; }
+
+.field label{
+  display:block;
+  font-size: .85rem;
+  font-weight:600;
+  margin-bottom: .35rem;
+}
+
+.field input{
+  width:100%;
+  padding: .6rem .75rem;
+  border:1px solid var(--line);
+  border-radius: 8px;
+  font-size: .95rem;
+  background:#fff;
+}
+
+.field input:focus{
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.field .error-msg{
+  display:none;
+  color: var(--danger);
+  font-size: .8rem;
+  margin-top: .3rem;
+}
+
+.field.invalid input{ border-color: var(--danger); }
+.field.invalid .error-msg{ display:block; }
+
+.form-footer{
+  margin-top: 1.5rem;
+  display:flex;
+  justify-content: space-between;
+  align-items:center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.status-msg{
+  margin-top: 1rem;
+  padding: .75rem 1rem;
+  border-radius: 8px;
+  font-size: .9rem;
+  display:none;
+}
+
+.status-msg.ok{
+  display:block;
+  background: rgba(31,111,92,.1);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent);
+}
+
+.status-msg.fail{
+  display:block;
+  background: rgba(179,67,43,.1);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.link-inline{
+  background:none;
+  border:none;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  cursor:pointer;
+  font-size: .9rem;
+  padding: 0;
+}
+
+footer.foot{
+  text-align:center;
+  color: var(--ink-soft);
+  font-size: .8rem;
+  padding: 2rem 1rem;
+}
+
+/* ============================================================
+   4. MEDIA QUERIES
+   ============================================================ */
+
+/* ---- 4.1 SmartPhone (medida genérica: hasta 480px) ---- */
+@media (max-width: 480px){
+  .navbar{ flex-direction: column; gap:.6rem; align-items: flex-start; }
+  .nav-buttons{ width:100%; justify-content: space-between; }
+  .nav-buttons button{ flex:1; padding:.5rem .4rem; font-size:.8rem; }
+
+  .page{ margin: 1.25rem auto; padding: 0 .85rem; }
+  .card{ padding: 1.25rem; }
+
+  .landing h1{ font-size: 1.5rem; }
+
+  /* La franja de promos pasa a 1 columna en mobile */
+  .promo-banner{ grid-template-columns: 1fr; }
+  .btn{ width:100%; }
+
+  /* En smartphone, 3 columnas apretaría demasiado las tarjetas:
+     se reduce a 1 columna, apilando los 36 productos verticalmente. */
+  .shop-grid{ grid-template-columns: 1fr; }
+  .product-img{ height: 130px; }
+
+  .form-footer{ flex-direction: column; align-items: stretch; }
+
+  /* Carrito: panel casi a pantalla completa en mobile */
+  .cart-overlay{ padding: 1rem .5rem; align-items:center; }
+  .cart-panel{ max-height: 90vh; }
+  .cart-item-name{ max-width: 120px; }
+  .qr-image{ width: 160px; height: 160px; }
+}
+
+/* ---- 4.2 Escritorio (medida genérica: desde 1024px) ---- */
+@media (min-width: 1024px){
+  .page{ max-width: 860px; }
+  .card{ padding: 3rem; }
+  .landing h1{ font-size: 2.4rem; }
+
+  /* A partir de escritorio se respeta la grilla pedida: 3 de ancho */
+  .shop-grid{ gap: 1.5rem; }
+}

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal · Landing / Registro / Login</title>
+
+<!-- ============================================================
+     FAVICON (ícono de la pestaña del navegador)
+     ============================================================ -->
+<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3695/3695283.png">
+
+<!-- ============================================================
+     ENLACE AL ARCHIVO DE ESTILOS
+     ============================================================ -->
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<!-- ============================================================
+     NAVBAR: los botones disparan showPage() para colapsar/mostrar
+     las secciones sin recargar la página (SPA simple con DOM)
+     ============================================================ -->
+<nav class="navbar">
+  <span class="brand">
+    <img src="https://cdn-icons-png.flaticon.com/512/3695/3695283.png" alt="Logo MiPortal" class="brand-logo">
+    MiPortal
+  </span>
+  <div class="nav-buttons">
+    <!-- "Inicio" arranca deshabilitado: solo se activa tras un login exitoso -->
+    <button type="button" id="nav-landing" onclick="showPage('landing')" disabled>Inicio</button>
+    <button type="button" id="nav-register" onclick="showPage('register')">Registro</button>
+    <button type="button" id="nav-login" onclick="showPage('login')">Ingresar</button>
+    <!-- Botón de carrito, oculto hasta que haya sesión activa -->
+    <button type="button" id="nav-cart" onclick="abrirCarrito()" class="hidden">🛒 Carrito (<span id="cart-count">0</span>)</button>
+    <!-- Botón de salir, oculto hasta que haya sesión activa -->
+    <button type="button" id="nav-logout" onclick="handleLogout()" class="hidden">Salir</button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     SECCIÓN 1: LANDING PAGE
+     ============================================================ -->
+<section id="page-landing" class="page landing hidden">
+  <div class="card">
+    <h1 id="landing-saludo">Bienvenido a MiPortal</h1>
+    <p class="market-tagline">Tu supermercado online: ofertas de la semana, productos frescos y los mejores precios, todo en un solo lugar 🛒</p>
+
+    <!-- Franja de promos estilo "beneficios de super" -->
+    <div class="promo-banner">
+      <div class="promo-item">
+        <span class="promo-icon">🚚</span>
+        <span class="promo-text">Envío gratis desde $30.000</span>
+      </div>
+      <div class="promo-item">
+        <span class="promo-icon">🏷️</span>
+        <span class="promo-text">Ofertas de la semana</span>
+      </div>
+      <div class="promo-item">
+        <span class="promo-icon">🥦</span>
+        <span class="promo-text">Productos frescos todos los días</span>
+      </div>
+      <div class="promo-item">
+        <span class="promo-icon">💳</span>
+        <span class="promo-text">Pagá con tarjeta, QR o efectivo</span>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         CATÁLOGO DE PRODUCTOS (e-commerce)
+         Se llena dinámicamente vía JS consumiendo la API de DummyJSON.
+         Grilla: 3 productos de ancho x 12 de largo = 36 productos.
+         ============================================================ -->
+    <h2 class="shop-title">🛒 Ofertas de la semana</h2>
+    <div id="shop-grid" class="shop-grid">
+      <p class="shop-status">Cargando catálogo...</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECCIÓN 2: FORMULARIO DE REGISTRO
+     ============================================================ -->
+<section id="page-register" class="page hidden">
+  <div class="card">
+    <h2>Crear una cuenta</h2>
+    <p class="subtitle">Completá tus datos para registrarte.</p>
+
+    <form id="form-register" novalidate onsubmit="return handleRegister(event)">
+      <div class="field" id="field-reg-name">
+        <label for="reg-name">Nombre completo</label>
+        <input type="text" id="reg-name" placeholder="Ej: Ana Pérez">
+        <span class="error-msg">Ingresá tu nombre completo.</span>
+      </div>
+
+      <div class="field" id="field-reg-email">
+        <label for="reg-email">Correo electrónico</label>
+        <input type="email" id="reg-email" placeholder="ana@correo.com">
+        <span class="error-msg">Ingresá un correo válido.</span>
+      </div>
+
+      <div class="field" id="field-reg-pass">
+        <label for="reg-pass">Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres">
+        <span class="error-msg">La contraseña debe tener al menos 6 caracteres.</span>
+      </div>
+
+      <div class="field" id="field-reg-pass2">
+        <label for="reg-pass2">Confirmar contraseña</label>
+        <input type="password" id="reg-pass2" placeholder="Repetí la contraseña">
+        <span class="error-msg">Las contraseñas no coinciden.</span>
+      </div>
+
+      <div class="form-footer">
+        <button type="submit" class="btn">Registrarme</button>
+        <button type="button" class="link-inline" onclick="showPage('login')">Ya tengo cuenta, ingresar</button>
+      </div>
+
+      <div id="register-status" class="status-msg"></div>
+    </form>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECCIÓN 3: LOGIN CON VALIDACIÓN
+     ============================================================ -->
+<section id="page-login" class="page hidden">
+  <div class="card">
+    <h2>Iniciar sesión</h2>
+    <p class="subtitle">Ingresá con el correo y contraseña registrados.</p>
+
+    <form id="form-login" novalidate onsubmit="return handleLogin(event)">
+      <div class="field" id="field-log-email">
+        <label for="log-email">Correo electrónico</label>
+        <input type="email" id="log-email" placeholder="ana@correo.com">
+        <span class="error-msg">Ingresá un correo válido.</span>
+      </div>
+
+      <div class="field" id="field-log-pass">
+        <label for="log-pass">Contraseña</label>
+        <input type="password" id="log-pass" placeholder="Tu contraseña">
+        <span class="error-msg">Ingresá tu contraseña (mínimo 6 caracteres).</span>
+      </div>
+
+      <div class="form-footer">
+        <button type="submit" class="btn">Ingresar</button>
+        <button type="button" class="link-inline" onclick="showPage('register')">No tengo cuenta, registrarme</button>
+      </div>
+
+      <div id="login-status" class="status-msg"></div>
+    </form>
+  </div>
+</section>
+
+<footer class="foot">Demo educativa · sin backend real · datos guardados solo en memoria del navegador</footer>
+
+<!-- ============================================================
+     CARRITO DE COMPRAS (modal superpuesto sobre cualquier página)
+     Se abre con el botón "Carrito" del navbar y se cierra con la ✕
+     o clickeando fuera del panel.
+     ============================================================ -->
+<div id="cart-overlay" class="cart-overlay hidden" onclick="cerrarCarritoSiEsFondo(event)">
+  <div class="cart-panel">
+    <div class="cart-header">
+      <h2>Carrito de compras</h2>
+      <button type="button" class="cart-close" onclick="cerrarCarrito()">✕</button>
+    </div>
+
+    <!-- Acá se insertan dinámicamente los productos agregados -->
+    <div id="cart-items" class="cart-items">
+      <p class="cart-empty">Tu carrito está vacío.</p>
+    </div>
+
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <span class="cart-total-label">Total:</span>
+        <span id="cart-total" class="cart-total-value">$0</span>
+      </div>
+      <button type="button" id="btn-pagar" class="btn" onclick="abrirCheckout()" disabled>Pagar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     CHECKOUT / MÉTODO DE PAGO (modal superpuesto)
+     Tiene varios "pasos" que se muestran/ocultan con .hidden:
+     metodo -> tarjeta | qr | efectivo -> exito
+     ============================================================ -->
+<div id="checkout-overlay" class="cart-overlay hidden" onclick="cerrarCheckoutSiEsFondo(event)">
+  <div class="cart-panel">
+    <div class="cart-header">
+      <h2>Finalizar compra</h2>
+      <button type="button" class="cart-close" onclick="cerrarCheckout()">✕</button>
+    </div>
+
+    <div class="checkout-body">
+
+      <!-- Paso 1: elegir método de pago -->
+      <div id="checkout-step-metodo" class="checkout-step">
+        <p class="checkout-subtitle">Elegí un método de pago</p>
+        <div class="payment-methods">
+          <button type="button" class="btn secondary payment-option" onclick="mostrarPasoCheckout('tarjeta')">💳 Tarjeta</button>
+          <button type="button" class="btn secondary payment-option" onclick="mostrarPasoCheckout('qr')">📱 QR</button>
+          <button type="button" class="btn secondary payment-option" onclick="mostrarPasoCheckout('efectivo')">💵 Efectivo</button>
+        </div>
+      </div>
+
+      <!-- Paso 2a: Tarjeta (formulario ficticio, solo a modo de ejemplo/broma) -->
+      <div id="checkout-step-tarjeta" class="checkout-step hidden">
+        <p class="checkout-subtitle">Pago con tarjeta</p>
+        <p class="checkout-warning">⚠️ Formulario de ejemplo, sin conexión real a ningún banco. No ingreses datos de una tarjeta verdadera.</p>
+
+        <form id="form-tarjeta" novalidate onsubmit="return handlePagoTarjeta(event)">
+          <div class="field" id="field-card-numero">
+            <label for="card-numero">Número de tarjeta</label>
+            <input type="text" id="card-numero" placeholder="0000 0000 0000 0000" maxlength="19">
+            <span class="error-msg">Ingresá un número de tarjeta válido (12 a 19 dígitos).</span>
+          </div>
+
+          <div class="field" id="field-card-nombre">
+            <label for="card-nombre">Nombre y apellido</label>
+            <input type="text" id="card-nombre" placeholder="Como figura en la tarjeta">
+            <span class="error-msg">Ingresá nombre y apellido.</span>
+          </div>
+
+          <div class="field" id="field-card-cvv">
+            <label for="card-cvv">Los 3 números de atrás</label>
+            <input type="text" id="card-cvv" placeholder="123" maxlength="3">
+            <span class="error-msg">Ingresá los 3 números de atrás (CVV).</span>
+          </div>
+
+          <div class="form-footer">
+            <button type="button" class="link-inline" onclick="mostrarPasoCheckout('metodo')">← Volver</button>
+            <button type="submit" class="btn">Confirmar pago</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Paso 2b: QR -->
+      <div id="checkout-step-qr" class="checkout-step hidden">
+        <p class="checkout-subtitle">Pago con QR</p>
+        <p class="checkout-text">Escaneá el código con la cámara de tu celular para completar el pago.</p>
+        <img class="qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https://www.youtube.com/watch?v=RIBdm2YIhNM" alt="Código QR de pago">
+        <div class="form-footer">
+          <button type="button" class="link-inline" onclick="mostrarPasoCheckout('metodo')">← Volver</button>
+          <button type="button" class="btn" onclick="handlePagoQR()">Ya escaneé, confirmar pago</button>
+        </div>
+      </div>
+
+      <!-- Paso 2c: Efectivo -->
+      <div id="checkout-step-efectivo" class="checkout-step hidden">
+        <p class="checkout-subtitle">Pago en efectivo</p>
+        <p class="checkout-text">Aboná el monto total al recibir tu pedido.</p>
+        <div class="form-footer">
+          <button type="button" class="link-inline" onclick="mostrarPasoCheckout('metodo')">← Volver</button>
+          <button type="button" class="btn" onclick="handlePagoEfectivo()">Confirmar pago en efectivo</button>
+        </div>
+      </div>
+
+      <!-- Paso 3: éxito -->
+      <div id="checkout-step-exito" class="checkout-step hidden">
+        <p class="checkout-subtitle">¡Compra confirmada!</p>
+        <p class="checkout-text">Se generó tu orden de compra en PDF y el carrito quedó vacío.</p>
+        <div class="form-footer">
+          <button type="button" class="btn" onclick="cerrarCheckout()">Listo</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     LIBRERÍA EXTERNA: jsPDF, usada para generar el PDF
+     de la orden de compra al finalizar el pago.
+     ============================================================ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- ============================================================
+     ENLACE AL ARCHIVO JS (al final del body para no bloquear el render)
+     ============================================================ -->
+<script src="script.js"></script>
+
+</body>
+</html>
